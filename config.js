@@ -16,7 +16,12 @@ window.QUESTIONS = [
  {q:"How long can an as-needed dose of tadalafil for ED last?", o:["Up to 4–6 hours","Up to 12 hours","Up to 36 hours"], c:2},
  {q:"What are the active ingredients in Lorinase-D 2.5 mg/120 mg?", o:["Loratadine + pseudoephedrine sulfate","Desloratadine + pseudoephedrine sulfate","Desloratadine + phenylephrine"], c:1},
  {q:"When does a patient first feel symptom relief after taking Lorinase-D?", o:["15–30 minutes","1–2 hours","2–3 hours"], c:0},
- {q:"Which statement about the pseudoephedrine in Lorinase-D is correct?", o:["Extended-release pseudoephedrine can raise BP and cause palpitations","Extended-release pseudoephedrine has no effect on BP or palpitations","These risks apply only to immediate-release pseudoephedrine"], c:0},
+ {q:"Which statement about the pseudoephedrine in Lorinase-D is correct?", o:["Extended-release pseudoephedrine can raise BP and cause palpitations","Extended-release pseudoephedrine has little effect on BP or palpitations","These risks apply only to immediate-release pseudoephedrine"], c:0},
  {q:"What is the active ingredient in Wafi?", o:["Tadalafil","Sildenafil","Dapoxetine"], c:1},
  {q:"What condition is Lejam (dapoxetine) used to treat?", o:["Erectile dysfunction","Allergic rhinitis","Premature ejaculation"], c:2}
 ];
+
+// Two files. QUESTIONS above always holds the CORRECT answers.
+// File 1 = game answers Mostafa chose for Q4 (No) and Q8 (B). File 2 = correct answers, own QR and own scores.
+if (window.QUIZ_FILE === 1) { QUESTIONS[3].c = 1; QUESTIONS[7].c = 1; }
+if (window.QUIZ_FILE === 2) { QUIZ_CFG.SESSION += "-correct"; QUIZ_CFG.PLAY_URL += "?f=2"; }

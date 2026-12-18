@@ -44,7 +44,7 @@ h2{font-size:80px;line-height:1.05;margin:16px 0 40px;max-width:1600px;position:
 .logo{position:absolute;right:110px;top:80px;height:150px;z-index:3}.logo.sm{height:56px;top:auto;bottom:30px;right:auto;left:50%;transform:translateX(-50%)}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9;color:#DCE6F2;font:700 14px "Segoe UI",sans-serif;display:flex;align-items:center;gap:6px;background:rgba(15,31,56,.92);padding:6px 10px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:.35;transition:opacity .2s}
 .nav:hover{opacity:1}.nav button{background:#1E3A66;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font:700 14px "Segoe UI",sans-serif}.nav button.on{background:#c0392b}
-#pgn{min-width:70px;text-align:center}
+#pgn{min-width:120px;text-align:center}
 #smenu{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);background:rgba(15,31,56,.97);border-radius:14px;padding:10px;display:none;z-index:10;max-height:70vh;overflow:auto;min-width:340px}
 #smenu.open{display:block}#smenu button{display:block;width:100%;text-align:left;background:none;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:600 15px "Segoe UI"}#smenu button:hover,#smenu button.cur{background:#1E3A66}
 #laser{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ff1f1f 30% 55%,rgba(255,31,31,0) 72%);box-shadow:0 0 14px 5px rgba(255,20,20,.6);pointer-events:none;z-index:99;display:none}
@@ -62,7 +62,7 @@ body.laser-on #laser{display:block}body.laser-on,body.laser-on *{cursor:none!imp
 </style></head><body>
 <div id="warn"></div><div id="laser"></div><div id="smenu"></div><div class="nav"><button id="mb" title="Slides (M)">&#9776;</button><button id="pv">&#9664;</button><span id="pgn"></span><button id="nx">&#9654;</button><button id="lzb" title="Laser (L)">&#9679;</button><button id="fsb" title="Full screen (F)">&#9974;</button></div><div id="help">→ / Space next · ← back · R reset game</div>
 <div id="stage"></div>
-<script src="config.js"></script><script src="db.js"></script>
+<script>window.QUIZ_FILE=1</script><script src="config.js"></script><script src="db.js"></script>
 <script>
 const C=QUIZ_CFG, L="ABC", stage=document.getElementById('stage'), warn=document.getElementById('warn');
 const foot=`<div class="foot"><span>SPIMACO · Men’s Health & Lorinase-D</span><span>Pharmacist Meet 2026</span></div><div class="bar"></div>`;
@@ -127,7 +127,7 @@ function go(n){const nx=Math.max(0,Math.min(steps.length-1,n)); if(nx===cur&&sta
   cur=nx;
   if(same){const s=stage.querySelector('.s'); s.classList.toggle('rev',steps[cur].rev); s.querySelector('.kick').textContent=`Question ${steps[cur].i+1} / ${QUESTIONS.length}${steps[cur].rev?' · Answer':''}`}
   else stage.innerHTML=slide(steps[cur]);
-  if(steps[cur].k==='q'&&!steps[cur].rev&&!same)qStart=Date.now(); paint(); pushState(); sound(); location.hash=cur; const p=document.getElementById('pgn'); if(p) p.textContent=`${cur+1} / ${steps.length}`}
+  if(steps[cur].k==='q'&&!steps[cur].rev&&!same)qStart=Date.now(); paint(); pushState(); sound(); location.hash=cur; const p=document.getElementById('pgn'); if(p) p.textContent=`File ${QUIZ_FILE} · ${cur+1} / ${steps.length}`}
 let qStart=0;setInterval(()=>{const t=document.getElementById('tmr');if(!t)return;const st=steps[cur];if(st.k!=='q'||st.rev)return;
   const left=Math.max(0,C.SECONDS-Math.floor((Date.now()-qStart)/1000));t.textContent=left?left+'s':'⏰'},250);
 function showWarn(t){warn.textContent=t;warn.style.display='block'}

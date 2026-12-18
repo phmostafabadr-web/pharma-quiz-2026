@@ -33,7 +33,7 @@ button:disabled{opacity:.6}
 </style></head><body>
 <header><img src="spimaco_logo.png" alt="SPIMACO"><div class="who" id="me"></div></header>
 <main id="app"></main>
-<script src="config.js"></script><script src="db.js"></script>
+<script>window.QUIZ_FILE=new URLSearchParams(location.search).get('f')==='2'?2:1</script><script src="config.js"></script><script src="db.js"></script>
 <script>
 const C=QUIZ_CFG, app=document.getElementById('app'), L="ABC", K='qz_'+C.SESSION;
 let name=localStorage.getItem(K+'_name')||"", state=null, answered=JSON.parse(localStorage.getItem(K+'_ans')||"{}"), view='';
