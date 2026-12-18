@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharmacist Quiz 2026</title>
+<style>
+:root{--navy:#14324a;--teal:#1f8a8a;--sand:#f4f1ea;--ink:#22303c}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--sand);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{letter-spacing:.5px}#me{font-size:14px;opacity:.8}
+main{flex:1;padding:22px;display:flex;flex-direction:column;gap:14px;justify-content:center;max-width:520px;width:100%;margin:0 auto}
+h2{margin:0 0 6px;font-size:21px;line-height:1.35;color:var(--navy)}
+input{font-size:19px;padding:15px;border:2px solid #cfd8dc;border-radius:12px;width:100%}
+button{font-size:18px;padding:17px;border:0;border-radius:12px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 2px 6px #0001;display:flex;gap:12px;align-items:center}
+button .l{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+button.main{background:var(--teal);color:#fff;justify-content:center;font-weight:600}
+button.pick{outline:3px solid var(--teal)}button:disabled{opacity:.55}
+.msg{text-align:center;font-size:18px;color:#5b6b78}.big{font-size:44px;text-align:center}
+.tag{font-size:13px;color:var(--teal);font-weight:700;letter-spacing:1px}
+</style></head><body>
+<header><b>SPIMACO · Pharmacist Quiz</b><span id="me"></span></header>
+<main id="app"></main>
+<script src="config.js"></script><script src="db.js"></script>
+<script>
+const C=QUIZ_CFG, app=document.getElementById('app'), L="ABC";
+let name=localStorage.getItem('qz_name_'+C.SESSION)||"", state=null, answered=JSON.parse(localStorage.getItem('qz_ans_'+C.SESSION)||"{}");
+function save(){localStorage.setItem('qz_ans_'+C.SESSION,JSON.stringify(answered))}
+function join(){
+  app.innerHTML=`<div class="big">👋</div><h2 style="text-align:center">Welcome! Enter your name to join the league</h2>
+  <input id="n" maxlength="24" placeholder="Your name" value="${name}"><button class="main" id="go">Join</button>`;
+  document.getElementById('go').onclick=async()=>{const v=document.getElementById('n').value.trim(); if(!v) return;
+    name=v; localStorage.setItem('qz_name_'+C.SESSION,v);
+    try{await DB.post('quiz_players',{session:C.SESSION,player:v},true)}catch(e){}
+    document.getElementById('me').textContent=name; render(true)};
+}
+function render(force){
+  if(!name) return join();
+  document.getElementById('me').textContent=name;
+  if(!state||state.q==null||state.q<0){app.innerHTML=`<div class="big">⏳</div><p class="msg">You're in, ${name}!<br>Waiting for the first question…</p>`;return}
+  const i=state.q, Q=QUESTIONS[i];
+  if(answered[i]!=null){app.innerHTML=`<div class="big">✅</div><p class="msg">Answer sent for Q${i+1}: <b>${L[answered[i]]}</b><br>${state.open?'Wait for the reveal on screen…':'Look at the screen!'}</p>`;return}
+  if(!state.open){app.innerHTML=`<div class="big">🔒</div><p class="msg">Q${i+1} is closed.<br>Get ready for the next one!</p>`;return}
+  if(!force && app.dataset.q==String(i)) return;
+  app.dataset.q=i;
+  app.innerHTML=`<div class="tag">QUESTION ${i+1} / ${QUESTIONS.length}</div><h2>${Q.q}</h2>`+
+    Q.o.map((o,k)=>`<button data-k="${k}"><span class="l">${L[k]}</span>${o}</button>`).join('');
+  app.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const k=+b.dataset.k; app.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add('pick');
+    const ms=Math.max(0,Date.now()-Date.parse(state.opened_at));
+    try{await DB.post('quiz_answers',{session:C.SESSION,player:name,q:i,choice:k,ms},true);answered[i]=k;save();render(true)}
+    catch(e){alert('Could not send, try again');app.querySelectorAll('button').forEach(x=>x.disabled=false)}
+  });
+}
+async function poll(){
+  try{const r=await DB.get(`quiz_state?session=eq.${encodeURIComponent(C.SESSION)}&select=*`);
+    const s=r[0]||null, changed=JSON.stringify(s)!==JSON.stringify(state); state=s; if(changed) {app.dataset.q='';render()}}catch(e){}
+}
+render(); setInterval(poll,1500); poll();
+</script></body></html>
