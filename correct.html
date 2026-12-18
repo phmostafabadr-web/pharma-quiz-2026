@@ -137,7 +137,7 @@ async function poll(){ if(!DB.ok()){showWarn('Supabase keys not set in config.js
     players=(await DB.get(`quiz_players?session=eq.${S}&select=player`)).map(p=>p.player);
     warn.style.display='none'; paint()}catch(e){showWarn('Connection issue: '+e.message)}}
 async function reset(){ if(!confirm('Reset game? This deletes all answers and players for this session.')) return;
-  const S=encodeURIComponent(C.SESSION); await DB.del(`quiz_answers?session=eq.${S}`); await DB.del(`quiz_players?session=eq.${S}`); answers=[];players=[];paint()}
+  const S=encodeURIComponent(C.SESSION); await DB.del(`quiz_answers?session=eq.${S}`); await DB.del(`quiz_players?session=eq.${S}`); answers=[];players=[];paint();pushState()}
 document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
   else if(['ArrowLeft','PageUp'].includes(e.key)) go(cur-1); else if(e.key==='r'||e.key==='R') reset()});
 stage.addEventListener('click',()=>{if(!document.body.classList.contains('laser-on'))go(cur+1)});

@@ -47,8 +47,10 @@ function join(){
   set('join',`<div class="tag" style="text-align:center">Pharmacist Meet · 2026</div><h1 class="hd gold">Pharmacist<br>Quiz League</h1>
   <p class="msg" style="text-align:center;margin:0 0 8px">Enter your name to join tonight’s league</p>
   <input id="n" maxlength="24" placeholder="Your name" autocomplete="name"><button class="main" id="go">Join the league</button>`);
-  const go=async()=>{const v=document.getElementById('n').value.trim();if(!v)return;name=v;localStorage.setItem(K+'_name',v);
-    try{await DB.post('quiz_players',{session:C.SESSION,player:v},true)}catch(e){}render()};
+  const go=async()=>{const v=document.getElementById('n').value.trim();if(!v)return;const b=document.getElementById('go');b.disabled=true;
+    try{await DB.post('quiz_players',{session:C.SESSION,player:v})}
+    catch(e){b.disabled=false;alert(/23505|duplicate/.test(e.message)?'This name is already taken. Please add your last name.':'Could not join. Please try again');return}
+    name=v;answered={};save();localStorage.setItem(K+'_name',v);render()};
   document.getElementById('go').onclick=go;document.getElementById('n').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 function render(){
@@ -77,6 +79,15 @@ function render(){
 }
 async function sync(){if(!name)return;try{const r=await DB.get(`quiz_answers?session=eq.${encodeURIComponent(C.SESSION)}&player=eq.${encodeURIComponent(name)}&select=q,choice,ms`);
   r.forEach(x=>answered[x.q]={k:x.choice,ms:x.ms});save()}catch(e){}}
-async function poll(){try{if(state&&state.open&&!answered[state.q])await sync();const r=await DB.get(`quiz_state?session=eq.${encodeURIComponent(C.SESSION)}&select=*`);state=r[0]||null;render()}catch(e){}}
-render();setInterval(poll,1500);poll();
+// The database decides who is playing: after a reset every phone goes back to the join page with no old answers
+let lastAt=null;
+async function verify(){const s=encodeURIComponent(C.SESSION),n=name,r=await DB.get(`quiz_players?session=eq.${s}&player=eq.${encodeURIComponent(n)}&select=player`);
+  if(name!==n)return;
+  answered={};if(!r.length){name='';localStorage.removeItem(K+'_name')}save();view='';if(name)await sync()}
+let busy=false;
+async function poll(){if(busy)return;busy=true;try{
+  const r=await DB.get(`quiz_state?session=eq.${encodeURIComponent(C.SESSION)}&select=*`),n=r[0]||null,at=n?n.opened_at:'none';
+  if(name&&at!==lastAt)await verify();else if(n&&n.open&&!answered[n.q])await sync();
+  lastAt=at;state=n;render()}catch(e){}finally{busy=false}}
+if(!name)render();setInterval(poll,1500);poll();
 </script></body></html>
