@@ -37,7 +37,7 @@ h2{font-size:80px;line-height:1.05;margin:16px 0 40px;max-width:1600px;position:
 .score{display:flex;gap:26px;margin-top:30px;font-size:32px;opacity:0;transition:.4s;position:relative;z-index:1}.rev .score{opacity:1}
 .score div{background:#000a;border:2px solid var(--line);border-radius:16px;padding:16px 30px}.score .g b{color:var(--gold)}.score .r b{color:var(--red)}
 .board{display:flex;flex-direction:column;gap:16px;max-width:1600px;position:relative;z-index:1}
-.row{display:grid;grid-template-columns:90px 1fr 200px;align-items:center;background:var(--glass);border:2px solid var(--line);border-radius:18px;padding:18px 36px;font-size:38px}
+.row{display:grid;grid-template-columns:90px 1fr 220px 220px;align-items:center;background:var(--glass);border:2px solid var(--line);border-radius:18px;padding:18px 36px;font-size:38px}
 .row .n{font-weight:800}.row .pt{text-align:right;font-weight:800;color:var(--gold)}
 .row.r1{border-color:var(--gold);box-shadow:0 0 30px #f5c54255;background:linear-gradient(90deg,#f5c54240,#ffffff10)}
 #warn{position:fixed;top:10px;left:10px;background:#c0574f;color:#fff;padding:8px 14px;border-radius:8px;font:14px Segoe UI;display:none;z-index:9}
@@ -87,7 +87,7 @@ function slide(st){
   if(st.k==='how') return `<div class="s on"><div class="kick">Tonight</div><h2 class="hd gold">Not a lecture. A game.</h2><div class="how"><div class="steps">
    <div class="st"><i>1</i>Scan the QR and enter your name</div>
    <div class="st"><i>2</i>${QUESTIONS.length} quick questions on our portfolio</div>
-   <div class="st"><i>3</i>Right answers score. Faster answers score more</div></div>
+   <div class="st"><i>3</i>Each correct answer = 10 points. Same points? The fastest total time wins</div></div>
    <div class="qr"><img src="${qrSrc()}" alt="QR"><div id="joined"></div></div></div>${foot}</div>`;
   if(st.k==='q'){const Q=QUESTIONS[st.i];
    return `<div class="s on ${st.rev?'rev':''}">${hero(IMG[st.i])}<div class="qtop"><div class="kick">Question ${st.i+1} / ${QUESTIONS.length}${st.rev?' · Answer':''}</div>
@@ -98,9 +98,9 @@ function slide(st){
   if(st.k==='league') return `<div class="s on">${hero('hero_title')}<div class="kick">League</div><h2 class="hd gold">${st.title}</h2><div class="board" id="board"></div>${foot}</div>`;
   if(st.k==='end') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<img class="logo" src="spimaco_logo.png" alt="SPIMACO"><div class="kick">SPIMACO · Men’s Health & Lorinase-D</div><h1 class="hd gold" style="font-size:200px">Thank you</h1><div class="sub">For being part of our 2026 journey. Here’s to an even stronger 2027 together.</div>${foot}</div>`;
 }
-function points(a){const Q=QUESTIONS[a.q]; if(a.choice!==Q.c) return 0; return Math.round(500+500*Math.max(0,1-a.ms/(C.SECONDS*1000)))}
-function league(){const t={};players.forEach(p=>t[p]=0);answers.forEach(a=>t[a.player]=(t[a.player]||0)+points(a));
-  return Object.entries(t).sort((a,b)=>b[1]-a[1])}
+function points(a){return a.choice===QUESTIONS[a.q].c?10:0}
+function league(){const t={};players.forEach(p=>t[p]={p:0,ms:0});answers.forEach(a=>{const r=t[a.player]||(t[a.player]={p:0,ms:0});r.p+=points(a);r.ms+=a.ms});
+  return Object.entries(t).map(([n,r])=>[n,r.p,r.ms]).sort((a,b)=>b[1]-a[1]||a[2]-b[2])}
 function fitOpts(){document.querySelectorAll('.opt .t').forEach(t=>{let f=36;t.style.fontSize=f+'px';while(t.scrollWidth>t.clientWidth&&f>22){f--;t.style.fontSize=f+'px'}})}
 function paint(){fitOpts();
   const st=steps[cur];
@@ -115,7 +115,7 @@ function paint(){fitOpts();
     const mg=document.getElementById('mg'),mw=document.getElementById('mw');mg.style.width=(n?g:0)+'%';mw.style.width=(n?100-g:0)+'%';
     mg.textContent=n&&g>=8?g+'%':'';mw.textContent=n&&100-g>=8?(100-g)+'%':''}
   if(st.k==='league'){const b=document.getElementById('board'), top=league().slice(0,8);
-    b.innerHTML=top.length?top.map(([n,p],i)=>`<div class="row ${i===0?'r1':''}"><div class="n">${['🥇','🥈','🥉'][i]||i+1}</div><div>${n}</div><div class="pt">${p}</div></div>`).join('')
+    b.innerHTML=top.length?top.map(([n,p,ms],i)=>`<div class="row ${i===0?'r1':''}"><div class="n">${['🥇','🥈','🥉'][i]||i+1}</div><div>${n}</div><div class="pt">${p} pts</div><div class="pt" style="color:#c9d6f0">${(ms/1000).toFixed(1)}s</div></div>`).join('')
       :'<div class="sub">No answers yet</div>'}
 }
 async function pushState(){const st=steps[cur]; if(!DB.ok()) return;

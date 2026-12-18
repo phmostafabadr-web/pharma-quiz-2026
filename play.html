@@ -39,7 +39,7 @@ const C=QUIZ_CFG, app=document.getElementById('app'), L="ABC", K='qz_'+C.SESSION
 let name=localStorage.getItem(K+'_name')||"", state=null, answered=JSON.parse(localStorage.getItem(K+'_ans')||"{}"), view='';
 const save=()=>localStorage.setItem(K+'_ans',JSON.stringify(answered));
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function pts(i){const a=answered[i];if(!a||a.k!==QUESTIONS[i].c)return 0;return Math.round(500+500*Math.max(0,1-a.ms/(C.SECONDS*1000)))}
+function pts(i){const a=answered[i];return a&&a.k===QUESTIONS[i].c?10:0}
 function total(){return Object.keys(answered).reduce((s,i)=>s+(state&&(+i<state.q||(+i===state.q&&!state.open))?pts(+i):0),0)}
 function head(){document.getElementById('me').innerHTML=name?`${esc(name)}<b>${total()} pts</b>`:''}
 function set(v,html){if(v===view)return;view=v;app.innerHTML=html;head()}
@@ -72,7 +72,7 @@ function render(){
   const ok=a.k===Q.c;
   set('res'+i,`<div class="card res ${ok?'ok':'no'}"><div class="big">${ok?'🎉':'😕'}</div><div class="t">${ok?'Correct!':'Not quite'}</div>
     <div class="msg">${ok?'':'Correct answer: <b>'+L[Q.c]+'</b>: '+Q.o[Q.c]}</div>
-    <div class="pts"><span>This question <b>+${pts(i)}</b></span><span>Total <b>${total()}</b></span></div></div>
+    <div class="pts"><span>Points <b>+${pts(i)}</b></span><span>Time <b>${(a.ms/1000).toFixed(1)}s</b></span><span>Total <b>${total()}</b></span></div></div>
     <div class="msg" style="text-align:center">Get ready for the next one!</div>`);
 }
 async function sync(){if(!name)return;try{const r=await DB.get(`quiz_answers?session=eq.${encodeURIComponent(C.SESSION)}&player=eq.${encodeURIComponent(name)}&select=q,choice,ms`);
