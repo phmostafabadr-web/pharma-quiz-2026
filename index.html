@@ -41,9 +41,17 @@ h2{font-size:80px;line-height:1.05;margin:16px 0 40px;max-width:1600px;position:
 .row .n{font-weight:800}.row .pt{text-align:right;font-weight:800;color:var(--gold)}
 .row.r1{border-color:var(--gold);box-shadow:0 0 30px #f5c54255;background:linear-gradient(90deg,#f5c54240,#ffffff10)}
 #warn{position:fixed;top:10px;left:10px;background:#c0574f;color:#fff;padding:8px 14px;border-radius:8px;font:14px Segoe UI;display:none;z-index:9}
-#help{position:fixed;bottom:8px;right:12px;color:#ffffff55;font:13px Segoe UI}
+.logo{position:absolute;right:110px;top:80px;height:150px;z-index:3}.logo.sm{height:56px;top:auto;bottom:30px;right:auto;left:50%;transform:translateX(-50%)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9;color:#DCE6F2;font:700 14px "Segoe UI",sans-serif;display:flex;align-items:center;gap:6px;background:rgba(15,31,56,.92);padding:6px 10px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:.35;transition:opacity .2s}
+.nav:hover{opacity:1}.nav button{background:#1E3A66;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font:700 14px "Segoe UI",sans-serif}.nav button.on{background:#c0392b}
+#pgn{min-width:70px;text-align:center}
+#smenu{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);background:rgba(15,31,56,.97);border-radius:14px;padding:10px;display:none;z-index:10;max-height:70vh;overflow:auto;min-width:340px}
+#smenu.open{display:block}#smenu button{display:block;width:100%;text-align:left;background:none;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:600 15px "Segoe UI"}#smenu button:hover,#smenu button.cur{background:#1E3A66}
+#laser{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ff1f1f 30% 55%,rgba(255,31,31,0) 72%);box-shadow:0 0 14px 5px rgba(255,20,20,.6);pointer-events:none;z-index:99;display:none}
+body.laser-on #laser{display:block}body.laser-on,body.laser-on *{cursor:none!important}
+#help{display:none;position:fixed;bottom:8px;right:12px;color:#ffffff55;font:13px Segoe UI}
 </style></head><body>
-<div id="warn"></div><div id="help">→ / Space next · ← back · R reset game</div>
+<div id="warn"></div><div id="laser"></div><div id="smenu"></div><div class="nav"><button id="mb" title="Slides (M)">&#9776;</button><button id="pv">&#9664;</button><span id="pgn"></span><button id="nx">&#9654;</button><button id="snd" class="" title="Music (S)">&#9835;</button><button id="lzb" title="Laser (L)">&#9679;</button><button id="fsb" title="Full screen (F)">&#9974;</button></div><div id="help">→ / Space next · ← back · R reset game</div>
 <div id="stage"></div>
 <script src="config.js"></script><script src="db.js"></script>
 <script>
@@ -59,12 +67,12 @@ const IMG=['snafi','snafi','lejam','snafi','snafi','hero_title','hero_title','he
 function hero(n){return ''}
 function qrSrc(){return 'https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=0&data='+encodeURIComponent(C.PLAY_URL)}
 function slide(st){
-  if(st.k==='title') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<div class="kick">Pharmacist Meet · 2026</div>
+  if(st.k==='title') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<img class="logo" src="spimaco_logo.png" alt="SPIMACO"><div class="kick">Pharmacist Meet · 2026</div>
    <h1 class="hd gold">Thank you for being part<br>of our 2026 journey</h1><div class="sub">Men’s Health & Lorinase-D · SPIMACO</div>${foot}</div>`;
-  if(st.k==='thanks') return `<div class="s on">${hero('hero_title')}<div class="kick">A year of partnership</div><h2 class="hd gold">Behind every patient we reached, there was you</h2>
+  if(st.k==='thanks') return `<div class="s on">${hero('hero_title')}<div class="kick">A year of partnership</div><h2 class="hd gold">Behind every customer we served, there was you</h2>
    <div class="cards">
    <div class="card"><div class="ic">🤝</div><b>Trust</b><span>You recommended our brands with confidence, every day at the counter</span></div>
-   <div class="card"><div class="ic">💬</div><b>Counselling</b><span>You turned a prescription into the right advice for every patient</span></div>
+   <div class="card"><div class="ic">💬</div><b>Counselling</b><span>You turned every customer’s question into the right choice</span></div>
    <div class="card"><div class="ic">💡</div><b>Feedback</b><span>Your voice from the field shaped how we work and what we bring next</span></div>
    </div>${foot}</div>`;
   if(st.k==='how') return `<div class="s on"><div class="kick">Tonight</div><h2 class="hd gold">Not a lecture. A game.</h2><div class="how"><div class="steps">
@@ -79,7 +87,7 @@ function slide(st){
    Q.o.map((o,k)=>`<div class="opt ${k===Q.c?'ok':''}" id="o${k}"><div class="fill"></div><div class="l">${L[k]}</div><div class="t">${o}</div><div class="p">0%</div></div>`).join('')+
    `</div><div class="score"><div class="g">✔ Correct <b id="pg">0%</b></div><div class="r">✘ Wrong <b id="pr">0%</b></div></div>${foot}</div>`}
   if(st.k==='league') return `<div class="s on">${hero('hero_title')}<div class="kick">League</div><h2 class="hd gold">${st.title}</h2><div class="board" id="board"></div>${foot}</div>`;
-  if(st.k==='end') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<div class="kick">Thank you</div><h1 class="hd gold">Here’s to an even<br>stronger 2027 together</h1><div class="sub">SPIMACO · Men’s Health & Lorinase-D</div>${foot}</div>`;
+  if(st.k==='end') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<img class="logo" src="spimaco_logo.png" alt="SPIMACO"><div class="kick">SPIMACO · Men’s Health & Lorinase-D</div><h1 class="hd gold" style="font-size:200px">Thank you</h1><div class="sub">For being part of our 2026 journey — here’s to an even stronger 2027 together.</div>${foot}</div>`;
 }
 function points(a){const Q=QUESTIONS[a.q]; if(a.choice!==Q.c) return 0; return Math.round(500+500*Math.max(0,1-a.ms/(C.SECONDS*1000)))}
 function league(){const t={};players.forEach(p=>t[p]=0);answers.forEach(a=>t[a.player]=(t[a.player]||0)+points(a));
@@ -105,7 +113,7 @@ function go(n){const nx=Math.max(0,Math.min(steps.length-1,n)); if(nx===cur&&sta
   cur=nx;
   if(same){const s=stage.querySelector('.s'); s.classList.toggle('rev',steps[cur].rev); s.querySelector('.kick').textContent=`Question ${steps[cur].i+1} / ${QUESTIONS.length}${steps[cur].rev?' · Answer':''}`}
   else stage.innerHTML=slide(steps[cur]);
-  paint(); pushState(); location.hash=cur}
+  paint(); pushState(); sound(); location.hash=cur; const p=document.getElementById('pgn'); if(p) p.textContent=`${cur+1} / ${steps.length}`}
 function showWarn(t){warn.textContent=t;warn.style.display='block'}
 async function poll(){ if(!DB.ok()){showWarn('Supabase keys not set in config.js — live answers off');return}
   try{const S=encodeURIComponent(C.SESSION);
@@ -116,7 +124,30 @@ async function reset(){ if(!confirm('Reset game? This deletes all answers and pl
   const S=encodeURIComponent(C.SESSION); await DB.del(`quiz_answers?session=eq.${S}`); await DB.del(`quiz_players?session=eq.${S}`); answers=[];players=[];paint()}
 document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
   else if(['ArrowLeft','PageUp'].includes(e.key)) go(cur-1); else if(e.key==='r'||e.key==='R') reset()});
-stage.addEventListener('click',()=>go(cur+1));
+stage.addEventListener('click',()=>{if(!document.body.classList.contains('laser-on'))go(cur+1)});
+function label(st){return st.k==='title'?'Welcome':st.k==='thanks'?'A year of partnership':st.k==='how'?'How to play (QR)':st.k==='q'?`Q${st.i+1}${st.rev?' · answer':''}`:st.k==='league'?st.title:'Thank you'}
+// ---- music + reveal sound (made in the page, no files) ----
+let AC=null,musicOn=true,loop=null,lastSt=null;
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,v,type){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const SEQ=[[220,277,330,277],[196,247,294,247],[175,220,262,220],[196,247,294,247]];
+function startMusic(){stopMusic();if(!musicOn)return;const a=ac();let bar=0;const play=()=>{const t=a.currentTime+.05,ch=SEQ[bar%4];
+  ch.forEach((f,i)=>{tone(f*2,t+i*.25,.4,.05,'triangle');tone(f*2,t+1+i*.25,.4,.04,'triangle')});tone(ch[0]/2,t,1.9,.07,'sine');bar++};
+  play();loop=setInterval(play,2000)}
+function stopMusic(){if(loop){clearInterval(loop);loop=null}}
+function tada(){const a=ac(),t=a.currentTime+.05;[523,659,784].forEach((f,i)=>tone(f,t+i*.09,.5,.12,'triangle'));[523,659,784,1047].forEach(f=>tone(f,t+.32,1.4,.07,'sine'))}
+function sound(){const st=steps[cur],key=st.k+(st.i??'')+(st.rev?'r':'');if(key===lastSt)return;const was=lastSt;lastSt=key;
+  try{if(st.k==='q'&&!st.rev)startMusic();else{stopMusic();if(st.k==='q'&&st.rev&&was===('q'+st.i))tada()}}catch(e){}}
+document.getElementById('snd').onclick=()=>{musicOn=!musicOn;document.getElementById('snd').classList.toggle('on',!musicOn);const st=steps[cur];if(!musicOn)stopMusic();else if(st.k==='q'&&!st.rev)startMusic()};
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='s')document.getElementById('snd').click()});
+const sm=document.getElementById('smenu');
+function menu(){sm.innerHTML=steps.map((st,i)=>`<button data-i="${i}" class="${i===cur?'cur':''}">${i+1}. ${label(st)}</button>`).join('');sm.classList.toggle('open')}
+sm.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);sm.classList.remove('open')}};
+document.getElementById('mb').onclick=menu;document.getElementById('pv').onclick=()=>go(cur-1);document.getElementById('nx').onclick=()=>go(cur+1);
+const lz=document.getElementById('laser'),lzb=document.getElementById('lzb');function toggleLaser(){lzb.classList.toggle('on',document.body.classList.toggle('laser-on'))}
+lzb.onclick=toggleLaser;document.addEventListener('mousemove',e=>lz.style.transform=`translate(${e.clientX}px,${e.clientY}px)`);
+document.getElementById('fsb').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='l')toggleLaser();else if(k==='f')document.getElementById('fsb').click();else if(k==='m')menu();else if(k==='home')go(0);else if(k==='end')go(steps.length-1)});
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
 addEventListener('resize',fit);fit();
 cur=-1; go(+(location.hash.slice(1))||0); setInterval(poll,1500); poll();
