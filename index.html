@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Pharmacist Meet 2026 — Thank You</title>
+<html lang="en"><head><meta charset="utf-8"><title>Pharmacist Meet 2026: Thank You</title>
 <style>
 :root{--gold:#f5c542;--ink:#fff;--glass:#ffffff12;--line:#ffffff2a;--red:#ff7a6e;--teal:#f5c542}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#02050d;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif}
@@ -49,6 +49,15 @@ h2{font-size:80px;line-height:1.05;margin:16px 0 40px;max-width:1600px;position:
 #smenu.open{display:block}#smenu button{display:block;width:100%;text-align:left;background:none;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:600 15px "Segoe UI"}#smenu button:hover,#smenu button.cur{background:#1E3A66}
 #laser{position:fixed;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ff1f1f 30% 55%,rgba(255,31,31,0) 72%);box-shadow:0 0 14px 5px rgba(255,20,20,.6);pointer-events:none;z-index:99;display:none}
 body.laser-on #laser{display:block}body.laser-on,body.laser-on *{cursor:none!important}
+.meter{margin-top:30px;max-width:1600px;position:relative;z-index:1}
+.mtxt{display:flex;justify-content:space-between;font-size:30px;margin-bottom:12px;color:#c9d6f0}.mtxt b{color:#fff}
+.track{height:54px;border-radius:27px;background:#ffffff14;border:2px solid var(--line);overflow:hidden;display:flex}
+.track .a{background:linear-gradient(90deg,#c98a12,#f5c542);width:0;transition:width .8s}
+.track .g,.track .w{width:0;transition:width 1s;display:flex;align-items:center;justify-content:center;font:800 28px "Segoe UI";color:#062;white-space:nowrap;overflow:hidden}
+.track .g{background:#3ddc97}.track .w{background:#ff7a6e;color:#400}
+.meter .rv{display:none}.rev .meter .rv{display:flex}.rev .meter .op{display:none}
+.timer{font-family:Impact,sans-serif;font-size:44px;color:var(--gold);min-width:110px;text-align:center;background:#000a;border:2px solid var(--gold);border-radius:40px;padding:4px 22px;margin-right:18px}
+.rev .timer{display:none}.qtop>div:last-child{display:flex;align-items:center}
 #help{display:none;position:fixed;bottom:8px;right:12px;color:#ffffff55;font:13px Segoe UI}
 </style></head><body>
 <div id="warn"></div><div id="laser"></div><div id="smenu"></div><div class="nav"><button id="mb" title="Slides (M)">&#9776;</button><button id="pv">&#9664;</button><span id="pgn"></span><button id="nx">&#9654;</button><button id="snd" class="" title="Music (S)">&#9835;</button><button id="lzb" title="Laser (L)">&#9679;</button><button id="fsb" title="Full screen (F)">&#9974;</button></div><div id="help">→ / Space next · ← back · R reset game</div>
@@ -58,7 +67,7 @@ body.laser-on #laser{display:block}body.laser-on,body.laser-on *{cursor:none!imp
 const C=QUIZ_CFG, L="ABC", stage=document.getElementById('stage'), warn=document.getElementById('warn');
 const foot=`<div class="foot"><span>SPIMACO · Men’s Health & Lorinase-D</span><span>Pharmacist Meet 2026</span></div><div class="bar"></div>`;
 // ---- build step list ----
-const steps=[{k:'title'},{k:'thanks'},{k:'how'}];
+const steps=[{k:'title'},{k:'how'}];
 QUESTIONS.forEach((_,i)=>{steps.push({k:'q',i,rev:false});steps.push({k:'q',i,rev:true});
   if(i===4) steps.push({k:'league',title:'Half-time league'});});
 steps.push({k:'league',title:'Final league'});steps.push({k:'end'});
@@ -78,16 +87,17 @@ function slide(st){
   if(st.k==='how') return `<div class="s on"><div class="kick">Tonight</div><h2 class="hd gold">Not a lecture. A game.</h2><div class="how"><div class="steps">
    <div class="st"><i>1</i>Scan the QR and enter your name</div>
    <div class="st"><i>2</i>${QUESTIONS.length} quick questions on our portfolio</div>
-   <div class="st"><i>3</i>Right answers score — faster answers score more</div>
+   <div class="st"><i>3</i>Right answers score. Faster answers score more</div>
    <div class="st"><i>4</i>Top 3 in the league win 🏆</div></div>
-   <div class="qr"><img src="${qrSrc()}" alt="QR"><div>${C.PLAY_URL}</div><div id="joined"></div></div></div>${foot}</div>`;
+   <div class="qr"><img src="${qrSrc()}" alt="QR"><div id="joined"></div></div></div>${foot}</div>`;
   if(st.k==='q'){const Q=QUESTIONS[st.i];
    return `<div class="s on ${st.rev?'rev':''}">${hero(IMG[st.i])}<div class="qtop"><div class="kick">Question ${st.i+1} / ${QUESTIONS.length}${st.rev?' · Answer':''}</div>
-   <div class="live">Answers: <b id="cnt">0</b></div></div><div class="qtext hd gold">${Q.q}</div><div class="opts">`+
+   <div><div class="timer" id="tmr"></div><div class="live">Answers: <b id="cnt">0</b></div></div></div><div class="qtext hd gold">${Q.q}</div><div class="opts">`+
    Q.o.map((o,k)=>`<div class="opt ${k===Q.c?'ok':''}" id="o${k}"><div class="fill"></div><div class="l">${L[k]}</div><div class="t">${o}</div><div class="p">0%</div></div>`).join('')+
-   `</div><div class="score"><div class="g">✔ Correct <b id="pg">0%</b></div><div class="r">✘ Wrong <b id="pr">0%</b></div></div>${foot}</div>`}
+   `</div><div class="meter"><div class="mtxt op"><span><b id="ma">0</b> of <b id="mp">0</b> answered</span><span id="mpc">0%</span></div><div class="track op"><div class="a" id="mfa"></div></div>
+   <div class="mtxt rv"><span>✔ Correct <b id="pg">0%</b></span><span>✘ Wrong <b id="pr">0%</b></span></div><div class="track rv"><div class="g" id="mg"></div><div class="w" id="mw"></div></div></div>${foot}</div>`}
   if(st.k==='league') return `<div class="s on">${hero('hero_title')}<div class="kick">League</div><h2 class="hd gold">${st.title}</h2><div class="board" id="board"></div>${foot}</div>`;
-  if(st.k==='end') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<img class="logo" src="spimaco_logo.png" alt="SPIMACO"><div class="kick">SPIMACO · Men’s Health & Lorinase-D</div><h1 class="hd gold" style="font-size:200px">Thank you</h1><div class="sub">For being part of our 2026 journey — here’s to an even stronger 2027 together.</div>${foot}</div>`;
+  if(st.k==='end') return `<div class="s on" style="justify-content:center">${hero('hero_title')}<img class="logo" src="spimaco_logo.png" alt="SPIMACO"><div class="kick">SPIMACO · Men’s Health & Lorinase-D</div><h1 class="hd gold" style="font-size:200px">Thank you</h1><div class="sub">For being part of our 2026 journey. Here’s to an even stronger 2027 together.</div>${foot}</div>`;
 }
 function points(a){const Q=QUESTIONS[a.q]; if(a.choice!==Q.c) return 0; return Math.round(500+500*Math.max(0,1-a.ms/(C.SECONDS*1000)))}
 function league(){const t={};players.forEach(p=>t[p]=0);answers.forEach(a=>t[a.player]=(t[a.player]||0)+points(a));
@@ -99,7 +109,11 @@ function paint(){
     QUESTIONS[st.i].o.forEach((_,k)=>{const c=A.filter(a=>a.choice===k).length, p=n?Math.round(100*c/n):0, el=document.getElementById('o'+k);
       el.querySelector('.p').textContent=p+'%'; el.querySelector('.fill').style.width=st.rev?p+'%':'0'});
     const g=n?Math.round(100*A.filter(a=>a.choice===QUESTIONS[st.i].c).length/n):0;
-    document.getElementById('pg').textContent=g+'%';document.getElementById('pr').textContent=(n?100-g:0)+'%'}
+    document.getElementById('pg').textContent=g+'%';document.getElementById('pr').textContent=(n?100-g:0)+'%';
+    const P=Math.max(players.length,n),ap=P?Math.round(100*n/P):0;document.getElementById('ma').textContent=n;document.getElementById('mp').textContent=P;
+    document.getElementById('mpc').textContent=ap+'%';document.getElementById('mfa').style.width=ap+'%';
+    const mg=document.getElementById('mg'),mw=document.getElementById('mw');mg.style.width=(n?g:0)+'%';mw.style.width=(n?100-g:0)+'%';
+    mg.textContent=n&&g>=8?g+'%':'';mw.textContent=n&&100-g>=8?(100-g)+'%':''}
   if(st.k==='league'){const b=document.getElementById('board'), top=league().slice(0,8);
     b.innerHTML=top.length?top.map(([n,p],i)=>`<div class="row ${i===0?'r1':''}"><div class="n">${['🥇','🥈','🥉'][i]||i+1}</div><div>${n}</div><div class="pt">${p}</div></div>`).join('')
       :'<div class="sub">No answers yet</div>'}
@@ -113,9 +127,11 @@ function go(n){const nx=Math.max(0,Math.min(steps.length-1,n)); if(nx===cur&&sta
   cur=nx;
   if(same){const s=stage.querySelector('.s'); s.classList.toggle('rev',steps[cur].rev); s.querySelector('.kick').textContent=`Question ${steps[cur].i+1} / ${QUESTIONS.length}${steps[cur].rev?' · Answer':''}`}
   else stage.innerHTML=slide(steps[cur]);
-  paint(); pushState(); sound(); location.hash=cur; const p=document.getElementById('pgn'); if(p) p.textContent=`${cur+1} / ${steps.length}`}
+  if(steps[cur].k==='q'&&!steps[cur].rev&&!same)qStart=Date.now(); paint(); pushState(); sound(); location.hash=cur; const p=document.getElementById('pgn'); if(p) p.textContent=`${cur+1} / ${steps.length}`}
+let qStart=0;setInterval(()=>{const t=document.getElementById('tmr');if(!t)return;const st=steps[cur];if(st.k!=='q'||st.rev)return;
+  const left=Math.max(0,C.SECONDS-Math.floor((Date.now()-qStart)/1000));t.textContent=left?left+'s':'⏰'},250);
 function showWarn(t){warn.textContent=t;warn.style.display='block'}
-async function poll(){ if(!DB.ok()){showWarn('Supabase keys not set in config.js — live answers off');return}
+async function poll(){ if(!DB.ok()){showWarn('Supabase keys not set in config.js: live answers off');return}
   try{const S=encodeURIComponent(C.SESSION);
     answers=await DB.get(`quiz_answers?session=eq.${S}&select=player,q,choice,ms`);
     players=(await DB.get(`quiz_players?session=eq.${S}&select=player`)).map(p=>p.player);

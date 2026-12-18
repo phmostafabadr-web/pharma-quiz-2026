@@ -1,4 +1,4 @@
-// ===== Pharmacist Meet 2026 — shared config (host + phone) =====
+// ===== Pharmacist Meet 2026, shared config (host + phone) =====
 window.QUIZ_CFG = {
   SUPABASE_URL: "https://nctekeowfmxwmifjinhl.supabase.co",      // e.g. https://xxxx.supabase.co
   SUPABASE_ANON: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5jdGVrZW93Zm14d21pZmppbmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5MDQzNDMsImV4cCI6MjA5NTQ4MDM0M30.b9YOsSNupiaJRFjpcyqGFtnqB20aBmBIHcpPh4V5V0s",
@@ -16,7 +16,7 @@ window.QUESTIONS = [
  {q:"How long can an as-needed dose of tadalafil for ED last?", o:["Up to 4–6 hours","Up to 12 hours","Up to 36 hours"], c:2},
  {q:"Which ingredient in Lorinase-D is the active metabolite of loratadine?", o:["Loratadine","Desloratadine"], c:1},
  {q:"What are the active ingredients in Lorinase-D 2.5 mg/120 mg?", o:["Loratadine + pseudoephedrine sulfate","Desloratadine + pseudoephedrine sulfate","Desloratadine + phenylephrine"], c:1},
- {q:"A patient first feels relief 15 minutes after taking Lorinase-D. What onset did the patient report?", o:["15 minutes","30 minutes","60 minutes"], c:0},
+ {q:"A patient first feels relief 15 minutes after taking Lorinase-D. What onset did the patient report?", o:["15–30 minutes","1–2 hours","2–3 hours"], c:0},
  {q:"Which statement about the pseudoephedrine in Lorinase-D is correct?", o:["Extended-release pseudoephedrine can raise blood pressure and cause palpitations","Extended-release pseudoephedrine prevents blood pressure increases and palpitations","These risks apply only to immediate-release pseudoephedrine"], c:0},
  {q:"What is the active ingredient in Wafi?", o:["Tadalafil","Sildenafil","Dapoxetine"], c:1},
  {q:"What condition is Lejam (dapoxetine) used to treat?", o:["Erectile dysfunction","Allergic rhinitis","Premature ejaculation"], c:2}
