@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06123a"><title>Pharmacist Quiz 2026: Rehearsal</title>
+<!-- Solo rehearsal: never loads db.js, so it cannot touch the meeting data -->
+<style>
+:root{--gold:#f5c542;--glass:#ffffff12;--line:#ffffff2a;--red:#ff7a6e;--green:#3ddc97}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:#06123a radial-gradient(circle at 80% 10%,#1a3a8f,#06123a 55%,#030818) fixed;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+header img{height:40px}.reh{font-size:13px;font-weight:700;color:#1a1300;background:var(--gold);border-radius:20px;padding:5px 12px}
+main{flex:1;padding:20px 18px;display:flex;flex-direction:column;justify-content:center;gap:12px;max-width:560px;width:100%;margin:0 auto}
+footer{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:#030818ee;border-top:1px solid var(--line)}
+footer button{height:50px;border-radius:14px;border:2px solid var(--line);background:var(--glass);color:#fff;font-family:inherit;font-weight:700;font-size:17px}
+#bk{width:60px}#nx{flex:1;background:linear-gradient(180deg,#ffd75e,#e0a51e);color:#1a1300;border:0}#pg{min-width:56px;text-align:center;font-size:14px;color:#c9d6f0}
+button:disabled{opacity:.35}
+.hd{font-family:Impact,"Arial Black","Roboto Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0;line-height:1.12;background:linear-gradient(180deg,#fff3b0,#f5c542 45%,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1.hd{font-size:44px}h2.hd{font-size:26px}
+.top{display:flex;justify-content:space-between;align-items:center;color:#9ad1ff;font-weight:700;letter-spacing:2px;font-size:14px;text-transform:uppercase}
+.tm{color:var(--gold);border:2px solid var(--gold);border-radius:20px;padding:3px 12px;letter-spacing:0;font-size:16px;text-transform:none}
+.sub{font-size:18px;line-height:1.5;color:#c9d6f0;margin:0}
+.opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--glass);color:#fff;font-size:17px;font-family:inherit;text-align:left}
+.opt>*{position:relative}.opt .f{position:absolute;left:0;top:0;bottom:0;background:#ffffff1c}
+.opt .l{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:#1b2f6b;display:grid;place-items:center;font-weight:800;flex:none}
+.opt .t{flex:1}.opt.pick{border-color:var(--gold)}.opt:disabled{opacity:1}
+.opt.ok{border-color:var(--green)}.opt.ok .f{background:#3ddc9740}.opt.bad{border-color:var(--red)}
+.trk{height:30px;border-radius:15px;border:2px solid var(--line);background:var(--glass);overflow:hidden;display:flex}
+.trk i{display:block;height:100%}.lbl{display:flex;justify-content:space-between;font-size:15px;color:#c9d6f0}
+.st{display:flex;gap:14px;align-items:center;font-size:18px;line-height:1.35}.st b{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:#1b2f6b;display:grid;place-items:center;flex:none}
+.row{display:grid;grid-template-columns:34px 1fr auto 62px;gap:8px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--glass);font-size:17px}
+.row.me{border-color:var(--gold)}.row b{color:var(--gold)}.row span:last-child{text-align:right;color:#c9d6f0}
+.note{font-size:14px;color:#c9d6f0;margin:0}
+</style></head><body>
+<header><img src="spimaco_logo.png" alt="SPIMACO"><span class="reh">Rehearsal</span></header>
+<main id="app"></main>
+<footer><button id="bk" aria-label="Back">&#9664;</button><span id="pg"></span><button id="nx">Next</button></footer>
+<script src="config.js"></script>
+<script>
+const Q=QUESTIONS,L='ABC',app=document.getElementById('app'),nx=document.getElementById('nx'),bk=document.getElementById('bk');
+const S=[{k:'title'},{k:'how'}];
+Q.forEach((_,i)=>{S.push({k:'q',i},{k:'r',i});if(i===4)S.push({k:'l',t:'Half-time league',n:5})});
+S.push({k:'l',t:'Final league',n:Q.length},{k:'end'});
+let cur=0,mine={},start={},demo=[],AC=null;
+function fresh(){cur=0;mine={};start={};demo=[1,2,3,4,5].map(n=>({name:'Demo '+n,a:Q.map(q=>({k:Math.random()<.65?q.c:Math.floor(Math.random()*q.o.length),ms:2500+Math.random()*13000}))}))}
+function tada(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime+.05;
+  [[523,0,.5],[659,.09,.5],[784,.18,.5],[523,.32,1.4],[784,.32,1.4],[1047,.32,1.4]].forEach(([f,d,len])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.1,t+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+len)})}catch(e){}}
+function all(i){const r=demo.map(d=>d.a[i].k);if(mine[i])r.push(mine[i].k);return r}
+function league(n){const sum=(name,a,me)=>{let p=0,ms=0;for(let i=0;i<n;i++)if(a[i]){p+=a[i].k===Q[i].c?10:0;ms+=a[i].ms}return{name,p,ms,me}};
+  return[...demo.map(d=>sum(d.name,d.a)),sum('You',mine,true)].sort((x,y)=>y.p-x.p||x.ms-y.ms)}
+function draw(){const s=S[cur];let h='';
+  if(s.k==='title')h='<div class="top">Pharmacist Meet · 2026</div><h1 class="hd">Thank you for being part of our 2026 journey</h1><p class="sub">Men’s Health & Lorinase-D · SPIMACO</p>';
+  if(s.k==='how')h=`<div class="top">Tonight</div><h1 class="hd">Not a lecture. A game.</h1><div class="st"><b>1</b>Scan the QR and enter your name</div><div class="st"><b>2</b>${Q.length} quick questions on our portfolio</div><div class="st"><b>3</b>Each correct answer = 10 points. Same points? The fastest total time wins</div><p class="note">In rehearsal there is no QR. Tap the answers here. The other players are demo players.</p>`;
+  if(s.k==='q'){const q=Q[s.i],m=mine[s.i],n=all(s.i).length;if(!m&&!start[s.i])start[s.i]=Date.now();
+    h=`<div class="top"><span>Question ${s.i+1} / ${Q.length}</span><span class="tm" id="tm"></span></div><h2 class="hd">${q.q}</h2>`+q.o.map((o,k)=>`<button class="opt ${m&&m.k===k?'pick':''}" data-k="${k}" ${m?'disabled':''}><span class="l">${L[k]}</span><span class="t">${o}</span></button>`).join('')+
+    `<div class="lbl"><span>${n} of 6 answered</span><span>${m?'Answer locked':'Tap your answer'}</span></div><div class="trk"><i style="width:${n/6*100}%;background:var(--gold)"></i></div>`}
+  if(s.k==='r'){const q=Q[s.i],m=mine[s.i],a=all(s.i),n=a.length,g=Math.round(100*a.filter(k=>k===q.c).length/n);
+    h=`<div class="top"><span>Question ${s.i+1} / ${Q.length} · Answer</span></div><h2 class="hd">${q.q}</h2>`+q.o.map((o,k)=>{const p=Math.round(100*a.filter(x=>x===k).length/n);return`<div class="opt ${k===q.c?'ok':m&&m.k===k?'bad':''}"><span class="f" style="position:absolute;width:${p}%"></span><span class="l">${L[k]}</span><span class="t">${o}</span><b>${p}%</b></div>`}).join('')+
+    `<div class="lbl"><span>✔ Correct ${g}%</span><span>✘ Wrong ${100-g}%</span></div><div class="trk"><i style="width:${g}%;background:var(--green)"></i><i style="width:${100-g}%;background:var(--red)"></i></div><p class="sub">${m?(m.k===q.c?'You: correct, +10':'You: wrong, +0')+' · '+(m.ms/1000).toFixed(1)+'s':'You did not answer'}</p>`}
+  if(s.k==='l')h=`<div class="top">League</div><h1 class="hd">${s.t}</h1>`+league(s.n).map((r,i)=>`<div class="row ${r.me?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1}</span><span>${r.name}</span><b>${r.p} pts</b><span>${(r.ms/1000).toFixed(1)}s</span></div>`).join('');
+  if(s.k==='end')h='<h1 class="hd" style="font-size:64px">Thank you</h1><p class="sub">For being part of our 2026 journey. Here’s to an even stronger 2027 together.</p>';
+  app.innerHTML=h;document.getElementById('pg').textContent=`${cur+1} / ${S.length}`;bk.disabled=!cur;
+  nx.textContent=s.k==='q'?'Reveal answer':s.k==='end'?'Start again':'Next';tick();
+  app.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{if(mine[s.i])return;mine[s.i]={k:+b.dataset.k,ms:Date.now()-start[s.i]};draw()})}
+function tick(){const t=document.getElementById('tm');if(!t)return;const s=S[cur],m=mine[s.i];if(m){t.textContent=(m.ms/1000).toFixed(1)+'s';return}
+  const left=Math.max(0,QUIZ_CFG.SECONDS-Math.floor((Date.now()-start[s.i])/1000));t.textContent=left?left+'s':'⏰'}
+nx.onclick=()=>{if(S[cur].k==='end')fresh();else{cur++;if(S[cur].k==='r')tada()}draw();scrollTo(0,0)};
+// Going back from a reveal skips the open question, so a seen answer cannot be changed
+bk.onclick=()=>{if(cur){cur--;if(S[cur].k==='q'&&cur)cur--;draw();scrollTo(0,0)}};
+setInterval(tick,250);fresh();draw();
+</script></body></html>
