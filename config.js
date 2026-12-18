@@ -7,14 +7,13 @@ window.QUIZ_CFG = {
   SECONDS: 20                             // answer window for speed points
 };
 
-// correct: index of right option (0=A,1=B,2=C). CHECK Q3 and Q10 before the meeting.
+// correct: index of right option (0=A,1=B,2=C). CHECK Q3 before the meeting.
 window.QUESTIONS = [
  {q:"Which oral tablet’s absorption is unaffected by food?", o:["Snafi (tadalafil)","Vardenafil film-coated tablet","Viagra (sildenafil)"], c:0},
  {q:"Which of these ED medicines are contraindicated in patients taking organic nitrates?", o:["Tadalafil only","Sildenafil and vardenafil only","Tadalafil, sildenafil, and vardenafil"], c:2},
  {q:"Has dapoxetine (Lejam) been studied with a PDE5 inhibitor in men with PE and ED?", o:["Yes","No"], c:0},
  {q:"Can drinking alcohol with Snafi (tadalafil) increase the risk of dizziness or low blood pressure?", o:["Yes","No"], c:0},
  {q:"How long can an as-needed dose of tadalafil for ED last?", o:["Up to 4–6 hours","Up to 12 hours","Up to 36 hours"], c:2},
- {q:"Which ingredient in Lorinase-D is the active metabolite of loratadine?", o:["Loratadine","Desloratadine"], c:1},
  {q:"What are the active ingredients in Lorinase-D 2.5 mg/120 mg?", o:["Loratadine + pseudoephedrine sulfate","Desloratadine + pseudoephedrine sulfate","Desloratadine + phenylephrine"], c:1},
  {q:"When does a patient first feel symptom relief after taking Lorinase-D?", o:["15–30 minutes","1–2 hours","2–3 hours"], c:0},
  {q:"Which statement about the pseudoephedrine in Lorinase-D is correct?", o:["Extended-release pseudoephedrine can raise BP and cause palpitations","Extended-release pseudoephedrine has no effect on BP or palpitations","These risks apply only to immediate-release pseudoephedrine"], c:0},
