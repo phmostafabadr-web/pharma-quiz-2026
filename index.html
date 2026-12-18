@@ -30,7 +30,7 @@ h2{font-size:80px;line-height:1.05;margin:16px 0 40px;max-width:1600px;position:
 .opts{display:flex;flex-direction:column;gap:22px;max-width:1600px;position:relative;z-index:1}
 .opt{position:relative;background:var(--glass);border:2px solid var(--line);backdrop-filter:blur(6px);border-radius:18px;padding:22px 34px;display:flex;align-items:center;gap:26px;font-size:36px;overflow:hidden;transition:.4s}
 .opt .l{width:62px;height:62px;border-radius:50%;background:#1b2f6b;border:2px solid var(--gold);display:grid;place-items:center;font-weight:800;flex:none;z-index:1}
-.opt .t{z-index:1;flex:1}.opt .p{z-index:1;font-weight:800;font-size:40px;opacity:0;min-width:110px;text-align:right}
+.opt .t{z-index:1;flex:1;white-space:nowrap;overflow:hidden}.opt .p{z-index:1;font-weight:800;font-size:40px;opacity:0;min-width:110px;text-align:right}
 .opt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff1c;transition:width 1s}
 .rev .opt .p{opacity:1}.rev .opt.ok{border-color:var(--gold);box-shadow:0 0 30px #f5c54266}.rev .opt.ok .fill{background:#f5c54255}.rev .opt.ok .l{background:var(--gold);color:#1a1300}
 .rev .opt:not(.ok){opacity:.6}
@@ -60,7 +60,7 @@ body.laser-on #laser{display:block}body.laser-on,body.laser-on *{cursor:none!imp
 .rev .timer{display:none}.qtop>div:last-child{display:flex;align-items:center}
 #help{display:none;position:fixed;bottom:8px;right:12px;color:#ffffff55;font:13px Segoe UI}
 </style></head><body>
-<div id="warn"></div><div id="laser"></div><div id="smenu"></div><div class="nav"><button id="mb" title="Slides (M)">&#9776;</button><button id="pv">&#9664;</button><span id="pgn"></span><button id="nx">&#9654;</button><button id="snd" class="" title="Music (S)">&#9835;</button><button id="lzb" title="Laser (L)">&#9679;</button><button id="fsb" title="Full screen (F)">&#9974;</button></div><div id="help">→ / Space next · ← back · R reset game</div>
+<div id="warn"></div><div id="laser"></div><div id="smenu"></div><div class="nav"><button id="mb" title="Slides (M)">&#9776;</button><button id="pv">&#9664;</button><span id="pgn"></span><button id="nx">&#9654;</button><button id="lzb" title="Laser (L)">&#9679;</button><button id="fsb" title="Full screen (F)">&#9974;</button></div><div id="help">→ / Space next · ← back · R reset game</div>
 <div id="stage"></div>
 <script src="config.js"></script><script src="db.js"></script>
 <script>
@@ -102,7 +102,8 @@ function slide(st){
 function points(a){const Q=QUESTIONS[a.q]; if(a.choice!==Q.c) return 0; return Math.round(500+500*Math.max(0,1-a.ms/(C.SECONDS*1000)))}
 function league(){const t={};players.forEach(p=>t[p]=0);answers.forEach(a=>t[a.player]=(t[a.player]||0)+points(a));
   return Object.entries(t).sort((a,b)=>b[1]-a[1])}
-function paint(){
+function fitOpts(){document.querySelectorAll('.opt .t').forEach(t=>{let f=36;t.style.fontSize=f+'px';while(t.scrollWidth>t.clientWidth&&f>22){f--;t.style.fontSize=f+'px'}})}
+function paint(){fitOpts();
   const st=steps[cur];
   if(st.k==='how'){const j=document.getElementById('joined'); if(j) j.innerHTML=`<b style="font-size:30px;color:#1f8a8a">${players.length} joined</b>`}
   if(st.k==='q'){const A=answers.filter(a=>a.q===st.i), n=A.length; document.getElementById('cnt').textContent=n;
@@ -147,15 +148,15 @@ let AC=null,musicOn=true,loop=null,lastSt=null;
 function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function tone(f,t,d,v,type){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
 const SEQ=[[220,277,330,277],[196,247,294,247],[175,220,262,220],[196,247,294,247]];
-function startMusic(){stopMusic();if(!musicOn)return;const a=ac();let bar=0;const play=()=>{const t=a.currentTime+.05,ch=SEQ[bar%4];
+function startMusic(){stopMusic();return;const a=ac();let bar=0;const play=()=>{const t=a.currentTime+.05,ch=SEQ[bar%4];
   ch.forEach((f,i)=>{tone(f*2,t+i*.25,.4,.05,'triangle');tone(f*2,t+1+i*.25,.4,.04,'triangle')});tone(ch[0]/2,t,1.9,.07,'sine');bar++};
   play();loop=setInterval(play,2000)}
 function stopMusic(){if(loop){clearInterval(loop);loop=null}}
 function tada(){const a=ac(),t=a.currentTime+.05;[523,659,784].forEach((f,i)=>tone(f,t+i*.09,.5,.12,'triangle'));[523,659,784,1047].forEach(f=>tone(f,t+.32,1.4,.07,'sine'))}
 function sound(){const st=steps[cur],key=st.k+(st.i??'')+(st.rev?'r':'');if(key===lastSt)return;const was=lastSt;lastSt=key;
   try{if(st.k==='q'&&!st.rev)startMusic();else{stopMusic();if(st.k==='q'&&st.rev&&was===('q'+st.i))tada()}}catch(e){}}
-document.getElementById('snd').onclick=()=>{musicOn=!musicOn;document.getElementById('snd').classList.toggle('on',!musicOn);const st=steps[cur];if(!musicOn)stopMusic();else if(st.k==='q'&&!st.rev)startMusic()};
-document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='s')document.getElementById('snd').click()});
+if(0)document.getElementById('snd').onclick=()=>{musicOn=!musicOn;document.getElementById('snd').classList.toggle('on',!musicOn);const st=steps[cur];if(!musicOn)stopMusic();else if(st.k==='q'&&!st.rev)startMusic()};
+
 const sm=document.getElementById('smenu');
 function menu(){sm.innerHTML=steps.map((st,i)=>`<button data-i="${i}" class="${i===cur?'cur':''}">${i+1}. ${label(st)}</button>`).join('');sm.classList.toggle('open')}
 sm.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);sm.classList.remove('open')}};

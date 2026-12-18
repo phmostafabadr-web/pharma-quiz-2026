@@ -16,8 +16,8 @@ window.QUESTIONS = [
  {q:"How long can an as-needed dose of tadalafil for ED last?", o:["Up to 4–6 hours","Up to 12 hours","Up to 36 hours"], c:2},
  {q:"Which ingredient in Lorinase-D is the active metabolite of loratadine?", o:["Loratadine","Desloratadine"], c:1},
  {q:"What are the active ingredients in Lorinase-D 2.5 mg/120 mg?", o:["Loratadine + pseudoephedrine sulfate","Desloratadine + pseudoephedrine sulfate","Desloratadine + phenylephrine"], c:1},
- {q:"A patient first feels relief 15 minutes after taking Lorinase-D. What onset did the patient report?", o:["15–30 minutes","1–2 hours","2–3 hours"], c:0},
- {q:"Which statement about the pseudoephedrine in Lorinase-D is correct?", o:["Extended-release pseudoephedrine can raise blood pressure and cause palpitations","Extended-release pseudoephedrine prevents blood pressure increases and palpitations","These risks apply only to immediate-release pseudoephedrine"], c:0},
+ {q:"When does a patient first feel symptom relief after taking Lorinase-D?", o:["15–30 minutes","1–2 hours","2–3 hours"], c:0},
+ {q:"Which statement about the pseudoephedrine in Lorinase-D is correct?", o:["Extended-release pseudoephedrine can raise BP and cause palpitations","Extended-release pseudoephedrine has no effect on BP or palpitations","These risks apply only to immediate-release pseudoephedrine"], c:0},
  {q:"What is the active ingredient in Wafi?", o:["Tadalafil","Sildenafil","Dapoxetine"], c:1},
  {q:"What condition is Lejam (dapoxetine) used to treat?", o:["Erectile dysfunction","Allergic rhinitis","Premature ejaculation"], c:2}
 ];
