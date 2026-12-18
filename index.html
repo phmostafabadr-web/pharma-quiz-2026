@@ -87,8 +87,7 @@ function slide(st){
   if(st.k==='how') return `<div class="s on"><div class="kick">Tonight</div><h2 class="hd gold">Not a lecture. A game.</h2><div class="how"><div class="steps">
    <div class="st"><i>1</i>Scan the QR and enter your name</div>
    <div class="st"><i>2</i>${QUESTIONS.length} quick questions on our portfolio</div>
-   <div class="st"><i>3</i>Right answers score. Faster answers score more</div>
-   <div class="st"><i>4</i>Top 3 in the league win 🏆</div></div>
+   <div class="st"><i>3</i>Right answers score. Faster answers score more</div></div>
    <div class="qr"><img src="${qrSrc()}" alt="QR"><div id="joined"></div></div></div>${foot}</div>`;
   if(st.k==='q'){const Q=QUESTIONS[st.i];
    return `<div class="s on ${st.rev?'rev':''}">${hero(IMG[st.i])}<div class="qtop"><div class="kick">Question ${st.i+1} / ${QUESTIONS.length}${st.rev?' · Answer':''}</div>
